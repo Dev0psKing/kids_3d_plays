@@ -4,8 +4,7 @@
 
 A WebGL-based interactive 3D presentation displaying four child-friendly wall textures on a rotating cube. Built with Three.js, this application showcases textures suitable for a children's room environment, designed to appeal to a 5-year-old audience.
 
-**Live Demo:** [Your hosting URL here]
-
+**Live Demo:** https://dev0psking.github.io/kids_3d_plays/
 ---
 
 ## Table of Contents
