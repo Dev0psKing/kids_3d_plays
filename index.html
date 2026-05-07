@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Wall Textures for Kids • 3D Rotating Cube</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    #info {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 12px 20px;
+      border-radius: 30px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      pointer-events: none;
+      color: #4a4a4a;
+      font-weight: 600;
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    #info span {
+      font-size: 1.6rem;
+      margin-right: 5px;
+    }
+    .controls-hint {
+      position: absolute;
+      bottom: 25px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.7);
+      color: #f0e68c;
+      padding: 10px 25px;
+      border-radius: 40px;
+      font-size: 1rem;
+      font-weight: 500;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      letter-spacing: 0.5px;
+      text-align: center;
+    }
+    .controls-hint i {
+      font-style: normal;
+      margin-right: 6px;
+    }
+    .title {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(255, 241, 188, 0.9);
+      padding: 10px 22px;
+      border-radius: 30px;
+      font-weight: bold;
+      color: #5e3c1c;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      font-size: 1.2rem;
+    }
+    @media (max-width: 700px) {
+      #info { font-size: 0.9rem; padding: 8px 16px; }
+      .controls-hint { font-size: 0.8rem; padding: 8px 18px; }
+      .title { font-size: 1rem; padding: 6px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="info">
+    <span>🧸</span> Wall Textures for Kids • 4 Friendly Faces
+  </div>
+  <div class="title">✨ Magic Cube ✨</div>
+  <div class="controls-hint">
+    <i>🖱️</i> Click + drag to rotate view • <i>⬆️⬇️⬅️➡️</i> Arrow keys rotate cube • <i>🔄</i> Auto-spin clockwise
+  </div>
+
+  <!-- Import maps and libraries -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.128.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.128.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+    // ---------- SCENE SETUP ----------
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xa5d0e8); // soft sky blue, child-friendly
+
+    // Camera: perspective
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.5, 100);
+    camera.position.set(4, 2.5, 5);
+    camera.lookAt(0, 0, 0);
+
+    // WebGL Renderer
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: false
+    });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // cap for performance
+    renderer.shadowMap.enabled = true; // soft shadows for nice effect
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.setClearColor(0xa5d0e8);
+    document.body.appendChild(renderer.domElement);
+
+    // CSS2 Renderer for subtle labels (child-friendly)
+    const labelRenderer = new CSS2DRenderer();
+    labelRenderer.setSize(window.innerWidth, window.innerHeight);
+    labelRenderer.domElement.style.position = 'absolute';
+    labelRenderer.domElement.style.top = '0px';
+    labelRenderer.domElement.style.left = '0px';
+    labelRenderer.domElement.style.pointerEvents = 'none'; // allow clicking through to canvas
+    document.body.appendChild(labelRenderer.domElement);
+
+    // Controls: allow mouse drag to rotate view, but we also auto-rotate the object.
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.rotateSpeed = 0.8;
+    controls.target.set(0, 0, 0);
+    controls.update();
+    // We do NOT auto-rotate the controls; we rotate the cube object itself.
+    controls.autoRotate = false;
+
+    // ---------- LIGHTING (appropriate for wall textures) ----------
+    // Ambient light to fill shadows softly
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+    scene.add(ambientLight);
+
+    // Main directional light (simulates sun / room light)
+    const dirLight = new THREE.DirectionalLight(0xfff5e6, 1.1);
+    dirLight.position.set(5, 8, 5);
+    dirLight.castShadow = true;
+    dirLight.receiveShadow = true;
+    dirLight.shadow.mapSize.width = 512;
+    dirLight.shadow.mapSize.height = 512;
+    dirLight.shadow.camera.near = 0.5;
+    dirLight.shadow.camera.far = 50;
+    dirLight.shadow.camera.left = -7;
+    dirLight.shadow.camera.right = 7;
+    dirLight.shadow.camera.top = 7;
+    dirLight.shadow.camera.bottom = -5;
+    dirLight.shadow.bias = -0.0001;
+    scene.add(dirLight);
+
+    // Fill light from opposite side to brighten textures
+    const fillLight = new THREE.DirectionalLight(0xcce7ff, 0.7);
+    fillLight.position.set(-4, 1, -3);
+    scene.add(fillLight);
+
+    // Soft back light to highlight edges
+    const backLight = new THREE.PointLight(0xffddb0, 0.5);
+    backLight.position.set(-2, 1, 4);
+    scene.add(backLight);
+
+    // A subtle point light near the bottom to reduce harsh shadows
+    const bottomLight = new THREE.PointLight(0xd4e6ff, 0.4);
+    bottomLight.position.set(0, -3, 1);
+    scene.add(bottomLight);
+
+    // ---------- CREATE CHILD-FRIENDLY TEXTURES ----------
+    // We'll generate four distinct procedural canvas textures.
+    // Themes: stars, animals/rainbow, simple nature, playful dots.
+
+    function createCanvasTexture(designType, bgColor, accentColors) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      // Clear with background
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Draw based on design type
+      if (designType === 'stars') {
+        // Soft yellow stars on night blue
+        drawStars(ctx, '#f9e076', 45);
+        // add a smiling moon
+        drawMoon(ctx);
+      } else if (designType === 'rainbow_animals') {
+        // Rainbow arcs and cute animal silhouettes
+        drawRainbow(ctx);
+        drawCuteAnimals(ctx);
+      } else if (designType === 'nature_flowers') {
+        // Green background with simple flowers and sun
+        drawFlowersAndSun(ctx);
+      } else if (designType === 'playful_dots') {
+        // Colorful dots and bubbles
+        drawDotsAndBubbles(ctx);
+      }
+
+      // Add a subtle white border / frame effect for wallpaper feel
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 12;
+      ctx.strokeRect(6, 6, canvas.width-12, canvas.height-12);
+
+      return new THREE.CanvasTexture(canvas);
+    }
+
+    function drawStars(ctx, color, count) {
+      ctx.fillStyle = color;
+      for (let i = 0; i < count; i++) {
+        const x = Math.random() * 480 + 16;
+        const y = Math.random() * 400 + 20;
+        const size = Math.random() * 10 + 4;
+        drawStar(ctx, x, y, 5, size, size/2.5);
+      }
+      // tiny sparkles
+      ctx.fillStyle = '#ffffff';
+      for (let i = 0; i < 30; i++) {
+        const x = Math.random() * 480 + 16;
+        const y = Math.random() * 400 + 20;
+        ctx.beginPath();
+        ctx.arc(x, y, Math.random() * 2.5 + 0.8, 0, Math.PI*2);
+        ctx.fill();
+      }
+    }
+
+    function drawStar(ctx, cx, cy, spikes, outerR, innerR) {
+      let rot = Math.PI / 2 * 3;
+      const step = Math.PI / spikes;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - outerR);
+      for (let i = 0; i < spikes; i++) {
+        let x = cx + Math.cos(rot) * outerR;
+        let y = cy + Math.sin(rot) * outerR;
+        ctx.lineTo(x, y);
+        rot += step;
+
+        x = cx + Math.cos(rot) * innerR;
+        y = cy + Math.sin(rot) * innerR;
+        ctx.lineTo(x, y);
+        rot += step;
+      }
+      ctx.lineTo(cx, cy - outerR);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function drawMoon(ctx) {
+      ctx.fillStyle = '#fef9d7';
+      ctx.beginPath();
+      ctx.arc(420, 100, 38, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = '#2b3a67';
+      ctx.beginPath();
+      ctx.arc(435, 88, 30, 0, Math.PI*2);
+      ctx.fill();
+      // eyes
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(408, 88, 6, 0, Math.PI*2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(428, 82, 5, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = '#000000';
+      ctx.beginPath();
+      ctx.arc(410, 87, 2.5, 0, Math.PI*2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(430, 81, 2.2, 0, Math.PI*2);
+      ctx.fill();
+    }
+
+    function drawRainbow(ctx) {
+      const colors = ['#ffb3ba', '#ffdfba', '#ffffba', '#baffc9', '#bae1ff'];
+      for (let i = 0; i < colors.length; i++) {
+        ctx.beginPath();
+        ctx.arc(256, 400, 120 + i*25, Math.PI, 0);
+        ctx.lineWidth = 22;
+        ctx.strokeStyle = colors[i];
+        ctx.stroke();
+      }
+    }
+
+    function drawCuteAnimals(ctx) {
+      // simple cat face
+      ctx.fillStyle = '#fca311';
+      ctx.beginPath();
+      ctx.arc(180, 320, 32, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = '#000000';
+      ctx.beginPath();
+      ctx.arc(168, 312, 5, 0, Math.PI*2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(192, 312, 5, 0, Math.PI*2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(180, 325, 4, 0, Math.PI*2);
+      ctx.fill();
+      // ears
+      ctx.fillStyle = '#fca311';
+      ctx.beginPath();
+      ctx.moveTo(155, 295);
+      ctx.lineTo(145, 255);
+      ctx.lineTo(175, 288);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(205, 295);
+      ctx.lineTo(215, 255);
+      ctx.lineTo(185, 288);
+      ctx.fill();
+
+      // simple bird
+      ctx.fillStyle = '#e76f51';
+      ctx.beginPath();
+      ctx.arc(350, 180, 22, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = '#f4a261';
+      ctx.beginPath();
+      ctx.moveTo(365, 170);
+      ctx.lineTo(390, 165);
+      ctx.lineTo(370, 178);
+      ctx.fill();
+      ctx.fillStyle = '#000';
+      ctx.beginPath();
+      ctx.arc(342, 174, 3.5, 0, Math.PI*2);
+      ctx.fill();
+    }
+
+    function drawFlowersAndSun(ctx) {
+      // sun
+      ctx.fillStyle = '#ffd166';
+      ctx.beginPath();
+      ctx.arc(420, 100, 45, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = '#f4a261';
+      for (let i=0; i<12; i++) {
+        let angle = i * Math.PI/6;
+        let x = 420 + Math.cos(angle)*52;
+        let y = 100 + Math.sin(angle)*52;
+        ctx.beginPath();
+        ctx.arc(x, y, 9, 0, Math.PI*2);
+        ctx.fill();
+      }
+      // flowers
+      drawFlower(ctx, 120, 380, '#f28482', '#f6bd60');
+      drawFlower(ctx, 280, 420, '#b5838d', '#e5989b');
+      drawFlower(ctx, 380, 280, '#ffb5a7', '#fcd5ce');
+      drawFlower(ctx, 200, 180, '#a2d2ff', '#bde0fe');
+    }
+
+    function drawFlower(ctx, x, y, petalColor, centerColor) {
+      ctx.fillStyle = petalColor;
+      for (let i=0; i<6; i++) {
+        let angle = i * Math.PI/3;
+        let px = x + Math.cos(angle)*18;
+        let py = y + Math.sin(angle)*18;
+        ctx.beginPath();
+        ctx.arc(px, py, 13, 0, Math.PI*2);
+        ctx.fill();
+      }
+      ctx.fillStyle = centerColor;
+      ctx.beginPath();
+      ctx.arc(x, y, 11, 0, Math.PI*2);
+      ctx.fill();
+    }
+
+    function drawDotsAndBubbles(ctx) {
+      const colors = ['#f94144', '#f3722c', '#f8961e', '#f9c74f', '#90be6d', '#577590', '#f9844a'];
+      for (let i=0; i<70; i++) {
+        ctx.fillStyle = colors[Math.floor(Math.random() * colors.length)];
+        ctx.beginPath();
+        const x = Math.random()*480 + 16;
+        const y = Math.random()*460 + 20;
+        const r = Math.random()*25 + 8;
+        ctx.arc(x, y, r, 0, Math.PI*2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      // add some highlight bubbles
+      for (let i=0; i<25; i++) {
+        ctx.fillStyle = 'rgba(255,255,255,0.5)';
+        ctx.beginPath();
+        const x = Math.random()*480 + 16;
+        const y = Math.random()*460 + 20;
+        ctx.arc(x, y, Math.random()*12+3, 0, Math.PI*2);
+        ctx.fill();
+      }
+    }
+
+    // Generate the four textures
+    const textureStars = createCanvasTexture('stars', '#1e3a5f', ['#f9e076']);
+    const textureRainbow = createCanvasTexture('rainbow_animals', '#fdf6e3', ['#ffb3ba']);
+    const textureNature = createCanvasTexture('nature_flowers', '#e0f2e9', ['#f28482']);
+    const textureDots = createCanvasTexture('playful_dots', '#f8edeb', ['#f94144']);
+
+    // Materials array: order corresponds to faces: right, left, top, bottom, front, back
+    // We'll assign textures to four lateral faces and the top/bottom can have complementary colors
+    const materials = [
+      new THREE.MeshStandardMaterial({ map: textureStars, roughness: 0.4, metalness: 0.1 }),  // right
+      new THREE.MeshStandardMaterial({ map: textureRainbow, roughness: 0.4, metalness: 0.1 }), // left
+      new THREE.MeshStandardMaterial({ map: textureNature, roughness: 0.4, metalness: 0.1 }),  // top
+      new THREE.MeshStandardMaterial({ map: textureDots, roughness: 0.4, metalness: 0.1 }),    // bottom
+      new THREE.MeshStandardMaterial({ color: 0xffe5b4, roughness: 0.5, metalness: 0.1 }),     // front (warm cream)
+      new THREE.MeshStandardMaterial({ color: 0xffdab9, roughness: 0.5, metalness: 0.1 })      // back (peach)
+    ];
+
+    // Create the cube with textures on four faces (the ones we want to show)
+    const geometry = new THREE.BoxGeometry(2.4, 2.4, 2.4);
+    const cube = new THREE.Mesh(geometry, materials);
+    cube.castShadow = true;
+    cube.receiveShadow = true;
+    scene.add(cube);
+
+    // Add subtle edge highlight to make cube pop
+    const edgesGeometry = new THREE.EdgesGeometry(geometry);
+    const edgesLines = new THREE.LineSegments(edgesGeometry, new THREE.LineBasicMaterial({ color: 0xffffff, linewidth: 1 }));
+    cube.add(edgesLines);
+
+    // Add small floating labels for each texture? Instead, we'll rely on visual recognition.
+    // But we can add cute floating stars/sparkles around.
+
+    // ---------- SIMPLE GROUND PLANE (shadow receiver) ----------
+    const groundGeometry = new THREE.CircleGeometry(4, 32);
+    const groundMaterial = new THREE.MeshStandardMaterial({ color: 0xcbe8ba, roughness: 0.8, side: THREE.DoubleSide });
+    const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -1.6;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // Decorative floating elements (child-friendly)
+    function addFloatingSphere(color, pos) {
+      const sphereGeo = new THREE.SphereGeometry(0.12, 16, 16);
+      const sphereMat = new THREE.MeshStandardMaterial({ color: color, roughness: 0.2, emissive: new THREE.Color(0x221100) });
+      const sphere = new THREE.Mesh(sphereGeo, sphereMat);
+      sphere.position.set(pos[0], pos[1], pos[2]);
+      sphere.castShadow = true;
+      sphere.receiveShadow = false;
+      scene.add(sphere);
+      return sphere;
+    }
+    addFloatingSphere('#f9e076', [1.7, 1.1, 1.7]);
+    addFloatingSphere('#f9844a', [-1.7, -0.9, 1.8]);
+    addFloatingSphere('#90be6d', [1.5, -1.2, -1.7]);
+    addFloatingSphere('#f28482', [-1.8, 1.0, -1.6]);
+
+    // ---------- ROTATION CONTROL ----------
+    // Auto-rotate the cube clockwise around Y axis.
+    // Also allow arrow keys to manually rotate.
+    const rotationSpeed = 0.008;
+    let manualRotationY = 0;
+    let manualRotationX = 0;
+
+    // Keyboard controls
+    const keyState = {
+      ArrowLeft: false,
+      ArrowRight: false,
+      ArrowUp: false,
+      ArrowDown: false
+    };
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key in keyState) {
+        e.preventDefault();
+        keyState[e.key] = true;
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key in keyState) {
+        e.preventDefault();
+        keyState[e.key] = false;
+      }
+    });
+
+    // Mouse click handling for rotation? OrbitControls already handles mouse drag for view.
+    // We'll keep orbit separate. The cube rotates automatically and via arrow keys.
+
+    // ---------- ANIMATION LOOP ----------
+    function animate() {
+      requestAnimationFrame(animate);
+
+      // Apply manual rotation from arrow keys
+      if (keyState.ArrowLeft) {
+        cube.rotation.y -= 0.025;
+      }
+      if (keyState.ArrowRight) {
+        cube.rotation.y += 0.025;
+      }
+      if (keyState.ArrowUp) {
+        cube.rotation.x -= 0.025;
+      }
+      if (keyState.ArrowDown) {
+        cube.rotation.x += 0.025;
+      }
+
+      // Auto-rotate clockwise (positive rotation around Y axis)
+      cube.rotation.y += rotationSpeed;
+
+      // Update controls (for user camera movement)
+      controls.update();
+
+      // Render main scene
+      renderer.render(scene, camera);
+      labelRenderer.render(scene, camera);
+    }
+
+    animate();
+
+    // Handle window resize
+    window.addEventListener('resize', onWindowResize, false);
+    function onWindowResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      labelRenderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    console.log('🌈 Kids Wall Texture Cube ready! Use arrow keys to spin, mouse to look around.');
+  </script>
+</body>
+</html>
